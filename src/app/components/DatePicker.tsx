@@ -35,6 +35,8 @@ export function DatePicker({
   const current = value ? parseDue(value) : null;
   const [month, setMonth] = useState(() => new Date((current ?? today).getFullYear(), (current ?? today).getMonth(), 1));
   const [text, setText] = useState("");
+  /** Row highlighted with ↑ / ↓ among the quick options and the clear row; -1 = none. */
+  const [hot, setHot] = useState(-1);
   const timed = !!value && hasTime(value);
   const [showTime, setShowTime] = useState(timed);
 
@@ -48,6 +50,11 @@ export function DatePicker({
       x.setHours(current.getHours(), current.getMinutes(), 0, 0);
       onChange(formatDue(x, true));
     } else onChange(toDateStr(d));
+    onClose();
+  };
+
+  const clear = () => {
+    if (value) onChange(null);
     onClose();
   };
 
@@ -85,16 +92,27 @@ export function DatePicker({
         className="dp-input"
         placeholder={mode === "deadline" ? "Deadline: fri, oct 5, in 2 weeks…" : "Type a date: tomorrow 5pm, next fri…"}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          setHot(-1);
+        }}
         onKeyDown={(e) => {
           e.stopPropagation();
           if (e.key === "Escape") onClose();
+          const rows = quick.length + 1;
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            const step = e.key === "ArrowDown" ? 1 : -1;
+            setHot((h) => (h < 0 ? (step > 0 ? 0 : rows - 1) : (h + step + rows) % rows));
+            return;
+          }
           if (e.key !== "Enter") return;
-          const r = parseQuickAdd(`x ${text}`);
-          if (r.due) {
+          const r = text.trim() ? parseQuickAdd(`x ${text}`) : null;
+          if (r?.due) {
             onChange(mode === "deadline" ? r.due.slice(0, 10) : r.due);
             onClose();
-          }
+          } else if (hot >= 0 && hot < quick.length) pickDay(quick[hot]![2]);
+          else if (hot === quick.length) clear();
         }}
       />
       {text && (
@@ -106,21 +124,15 @@ export function DatePicker({
         </div>
       )}
       <div className="dp-quick">
-        {quick.map(([label, icon, d, hint]) => (
-          <button key={label} className="menu-item" onClick={() => pickDay(d)}>
+        {quick.map(([label, icon, d, hint], i) => (
+          <button key={label} className={`menu-item${hot === i ? " hot" : ""}`} onClick={() => pickDay(d)}>
             <span className="dp-icon">{icon}</span>
             <span className="grow">{label}</span>
             <span className="muted small">{hint}</span>
           </button>
         ))}
         {/* Always offered, for dates and deadlines alike, so the D picker matches the Date field. */}
-        <button
-          className="menu-item"
-          onClick={() => {
-            if (value) onChange(null);
-            onClose();
-          }}
-        >
+        <button className={`menu-item${hot === quick.length ? " hot" : ""}`} onClick={clear}>
           <span className="dp-icon">
             <NoDateIcon />
           </span>
