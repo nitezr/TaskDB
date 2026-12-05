@@ -52,8 +52,8 @@ export const ACTIONS: { id: ActionId; title: string; group: ActionGroup; default
   { id: "scheduleClear", title: "Remove due date", group: "Schedule", defaults: ["0", "shift+t"] },
   { id: "scheduleEvening", title: "This evening", group: "Schedule", defaults: ["shift+e"] },
   { id: "scheduleSomeday", title: "Someday", group: "Schedule", defaults: ["shift+s"] },
-  { id: "schedulePicker", title: "Pick a date…", group: "Schedule", defaults: ["s"] },
-  { id: "deadlinePicker", title: "Set deadline…", group: "Schedule", defaults: ["d"] },
+  { id: "schedulePicker", title: "Pick a date…", group: "Schedule", defaults: ["d", "s"] },
+  { id: "deadlinePicker", title: "Set deadline…", group: "Schedule", defaults: ["shift+d"] },
 ];
 
 /** Structural keys that are documented but not remappable (as in Remit). */

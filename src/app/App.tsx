@@ -401,8 +401,8 @@ function Main() {
       ...RESCHEDULE_TARGETS.filter(([target]) => target !== "none").map(([target, label]) => ({ label, hint: hint(target), onClick: () => reschedule(ids, target) })),
       { label: "This evening", icon: <MoonIcon size={13} />, hint: "⇧E", onClick: () => setWhen(ids, "evening") },
       { label: "Someday", icon: <I.archive />, hint: "⇧S", onClick: () => setWhen(ids, "someday") },
-      { label: "Pick a date…", icon: "", hint: "S", onClick: () => setPicker({ kind: "due", ids, anchor: at }) },
-      { label: t.deadline && !many ? "Change deadline…" : "Set deadline…", hint: "D", onClick: () => setPicker({ kind: "deadline", ids, anchor: at }) },
+      { label: "Pick a date…", icon: "", hint: "D", onClick: () => setPicker({ kind: "due", ids, anchor: at }) },
+      { label: t.deadline && !many ? "Change deadline…" : "Set deadline…", hint: "⇧D", onClick: () => setPicker({ kind: "deadline", ids, anchor: at }) },
       ...(t.due || many ? [{ label: "Remove date", onClick: () => reschedule(ids, "none") }] : []),
       { separator: true },
       ...([1, 2, 3, 4] as Priority[]).map((p) => ({
