@@ -113,20 +113,19 @@ export function DatePicker({
             <span className="muted small">{hint}</span>
           </button>
         ))}
-        {value && (
-          <button
-            className="menu-item"
-            onClick={() => {
-              onChange(null);
-              onClose();
-            }}
-          >
-            <span className="dp-icon">
-              <NoDateIcon />
-            </span>
-            <span className="grow">{mode === "deadline" ? "Remove deadline" : "No date"}</span>
-          </button>
-        )}
+        {/* Always offered, for dates and deadlines alike, so the D picker matches the Date field. */}
+        <button
+          className="menu-item"
+          onClick={() => {
+            if (value) onChange(null);
+            onClose();
+          }}
+        >
+          <span className="dp-icon">
+            <NoDateIcon />
+          </span>
+          <span className="grow">{mode === "deadline" ? "No deadline" : "No date"}</span>
+        </button>
       </div>
       <div className="dp-month">
         <div className="dp-month-head">
